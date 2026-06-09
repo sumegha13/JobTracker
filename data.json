@@ -1,0 +1,47 @@
+{
+  "applications": [
+    {
+      "id": 1,
+      "date": "2026-06-09",
+      "company": "RegTech/FinTech .NET (Anonymous)",
+      "role": "Senior .NET Backend Engineer",
+      "location": "Remote",
+      "remote": "Remote (GMT+4 = 7am-4pm Lyon)",
+      "english": "Yes",
+      "net": "Yes",
+      "rate": "500€/day via Portage",
+      "status": "Applied",
+      "notes": "Anonymous company, 12-month contract, FinTech/RegTech domain, CBA match"
+    },
+    {
+      "id": 2,
+      "date": "2026-06-09",
+      "company": "InnoTech Portugal",
+      "role": ".NET Developer",
+      "location": "Portugal (Remote)",
+      "remote": "Remote EMEA",
+      "english": "Yes",
+      "net": "Yes",
+      "rate": "TBC",
+      "status": "Applied",
+      "notes": "EU permit accepted. Portuguese language asked in form - risk. Angular required."
+    }
+  ],
+  "companies": [
+    { "id": 1, "name": "Devoteam", "sector": "IT Consulting", "location": "Paris", "remote": "Remote France", "english": "Yes", "net": "Yes", "career_url": "devoteam.com/jobs", "notes": "Consultancy. Ask re English client projects. Lyon office exists.", "added": "2026-06-09" },
+    { "id": 2, "name": "Amaris Consulting (Mantu)", "sector": "IT Consulting / Finance", "location": "Paris + Lyon", "remote": "Télétravail possible", "english": "Yes", "net": "Yes", "career_url": "careers.mantu.com", "notes": "Médior level — negotiate to Senior. Finance domain = CBA bonus.", "added": "2026-06-09" },
+    { "id": 3, "name": "Sage", "sector": "ERP / Accounting SaaS", "location": "Paris", "remote": "Check", "english": "Yes", "net": "Yes", "career_url": "sage.com/en-us/company/careers", "notes": "⭐ CBA alumni inside — contact first!", "added": "2026-06-09" },
+    { "id": 4, "name": "Cision", "sector": "PR / Media SaaS", "location": "Paris / Remote", "remote": "Check France specific", "english": "Yes", "net": "Yes", "career_url": "cision.com/careers", "notes": "Global US company. English confirmed.", "added": "2026-06-09" },
+    { "id": 5, "name": "Sopra Steria", "sector": "IT Consulting / Finance", "location": "Remote France", "remote": "Remote France ✅", "english": "Yes", "net": "Yes", "career_url": "careers.soprasteria.com", "notes": "Applied 2 months ago — follow up! Mark Vandenwauver = 1st connection referral.", "added": "2026-06-09" },
+    { "id": 6, "name": "Finom", "sector": "FinTech / Banking SaaS", "location": "EU Remote", "remote": "EU Remote (verify France)", "english": "Yes", "net": "Yes", "career_url": "app.welcometothejungle.com/companies/Finom", "notes": "Verify French legal entity before applying.", "added": "2026-06-09" },
+    { "id": 7, "name": "Volvo Group", "sector": "Automotive / Transport Tech", "location": "France", "remote": "Check", "english": "Yes", "net": "Yes", "career_url": "jobs.volvogroup.com", "notes": "⭐ Husband works here — internal referral first!", "added": "2026-06-09" },
+    { "id": 8, "name": "Deel", "sector": "HR / Payroll SaaS", "location": "Remote", "remote": "Remote France ✅", "english": "Yes", "net": "Yes", "career_url": "jobs.deel.com", "notes": "French entity confirmed. Remote-first culture.", "added": "2026-06-09" },
+    { "id": 9, "name": "Agicap", "sector": "FinTech / Cash Flow SaaS", "location": "Lyon 🎯", "remote": "Check télétravail", "english": "Sometimes", "net": "TBC", "career_url": "welcometothejungle.com/en/companies/agicap/jobs", "notes": "Lyon HQ! English roles appear sometimes — monitor closely.", "added": "2026-06-09" },
+    { "id": 10, "name": "Alstom", "sector": "Rail / Transport Tech", "location": "France-wide", "remote": "Hybrid", "english": "Yes (some divisions)", "net": "TBC", "career_url": "jobsearch.alstom.com", "notes": "Recruiter ghosted — find new contact via Indian engineers on LinkedIn.", "added": "2026-06-09" },
+    { "id": 11, "name": "Voyage Privé", "sector": "Travel Tech", "location": "Aix-en-Provence", "remote": "Full Remote France ✅", "english": "Likely", "net": "TBC", "career_url": "people-voyage-prive.com/carrieres", "notes": "JD explicitly says Full Remote France. Check stack before applying.", "added": "2026-06-09" },
+    { "id": 12, "name": "Hostaway", "sector": "PropTech / Vacation Rental", "location": "Paris", "remote": "100% Remote EMEA ✅", "english": "Yes", "net": "No", "career_url": "careers.hostaway.com", "notes": "No .NET but great remote culture. Monitor.", "added": "2026-06-09" },
+    { "id": 13, "name": "Qonto", "sector": "FinTech / Business Banking", "location": "Paris", "remote": "Remote friendly", "english": "Yes", "net": "No", "career_url": "qonto.com/en/careers", "notes": "Ruby/React stack. Monitor for platform roles.", "added": "2026-06-09" },
+    { "id": 14, "name": "Decathlon Digital", "sector": "Sports E-Commerce", "location": "Lille/Paris", "remote": "Télétravail 2 days", "english": "Yes (international teams)", "net": "No", "career_url": "welcometothejungle.com/en/companies/decathlon-digital/jobs", "notes": "Java/Python stack. Monitor.", "added": "2026-06-09" },
+    { "id": 15, "name": "Kake", "sector": "Remote-first Tech", "location": "Global", "remote": "Remote-first ✅", "english": "Yes", "net": "TBC", "career_url": "kake.com/careers", "notes": "Monitor for France-specific roles only.", "added": "2026-06-09" }
+  ]
+}

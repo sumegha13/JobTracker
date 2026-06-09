@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sumegha — Job Search Tracker</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-light: #eff6ff;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --light-gray: #f1f5f9;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --blue-bg: #dbeafe;
+    --purple: #7c3aed;
+    --purple-bg: #ede9fe;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--dark);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+  }
+
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    letter-spacing: -0.3px;
+  }
+
+  header span {
+    font-size: 12px;
+    color: #94a3b8;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 2px;
+    padding: 16px 24px 0;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .tab {
+    padding: 10px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--gray);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+    border-radius: 4px 4px 0 0;
+  }
+
+  .tab:hover { color: var(--accent); background: var(--accent-light); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); background: var(--accent-light); }
+
+  .content { padding: 20px 24px; max-width: 1100px; margin: 0 auto; }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .section-header h2 { font-size: 16px; font-weight: 600; color: var(--dark); }
+  .section-header p { font-size: 12px; color: var(--gray); margin-top: 2px; }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+  }
+
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-ghost:hover { background: var(--accent-light); }
+  .btn-sm { padding: 4px 10px; font-size: 11px; }
+  .btn-danger { background: var(--red); color: white; }
+
+  /* STATS */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+
+  .stat-num { font-size: 28px; font-weight: 700; color: var(--accent); }
+  .stat-label { font-size: 11px; color: var(--gray); margin-top: 2px; }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; border-radius: 8px; border: 1px solid var(--border); }
+
+  table { width: 100%; border-collapse: collapse; background: var(--surface); font-size: 13px; }
+
+  thead th {
+    background: var(--light-gray);
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  tbody tr { border-bottom: 1px solid var(--border); transition: background 0.1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--accent-light); }
+  tbody td { padding: 10px 12px; vertical-align: top; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .badge-applied { background: var(--blue-bg); color: var(--accent); }
+  .badge-progress { background: var(--purple-bg); color: var(--purple); }
+  .badge-monitor { background: var(--amber-bg); color: var(--amber); }
+  .badge-closed { background: var(--red-bg); color: var(--red); }
+  .badge-toapply { background: var(--green-bg); color: var(--green); }
+  .badge-yes { background: var(--green-bg); color: var(--green); }
+  .badge-no { background: var(--red-bg); color: var(--red); }
+  .badge-tbc { background: var(--amber-bg); color: var(--amber); }
+
+  .company-name { font-weight: 600; color: var(--dark); }
+  .role-text { color: var(--gray); font-size: 12px; }
+  .notes-text { color: var(--gray); font-size: 11px; max-width: 200px; }
+  .date-text { color: var(--gray); font-size: 11px; white-space: nowrap; }
+  .url-link { color: var(--accent); font-size: 11px; text-decoration: none; }
+  .url-link:hover { text-decoration: underline; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 24px;
+    width: 90%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+
+  .modal h3 { font-size: 15px; font-weight: 600; margin-bottom: 16px; color: var(--dark); }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .form-full { grid-column: 1 / -1; }
+
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 600; color: var(--gray); text-transform: uppercase; }
+
+  .field input, .field select, .field textarea {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 13px;
+    color: var(--dark);
+    background: var(--bg);
+    outline: none;
+    transition: border 0.15s;
+    font-family: inherit;
+  }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+  /* FILTERS */
+  .filters {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-select {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--dark);
+    background: var(--surface);
+    cursor: pointer;
+    outline: none;
+  }
+
+  .search-input {
+    padding: 6px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 12px;
+    color: var(--dark);
+    background: var(--surface);
+    outline: none;
+    width: 180px;
+  }
+
+  .search-input:focus, .filter-select:focus { border-color: var(--accent); }
+
+  /* EMPTY */
+  .empty { text-align: center; padding: 40px; color: var(--gray); font-size: 13px; }
+
+  /* HIDDEN PANEL */
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .action-btns { display: flex; gap: 4px; }
+
+  /* COMPANY BUCKET LABELS */
+  .bucket-label {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .bucket-net { background: var(--green-bg); color: var(--green); }
+  .bucket-watch { background: var(--amber-bg); color: var(--amber); }
+  .bucket-monitor { background: var(--light-gray); color: var(--gray); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🎯 Sumegha — Job Search Tracker</h1>
+  </div>
+  <span id="last-updated">Loading...</span>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('applications')">📤 Applications</div>
+  <div class="tab" onclick="switchTab('companies')">🏢 Company List</div>
+</div>
+
+<!-- APPLICATIONS PANEL -->
+<div class="content">
+<div id="panel-applications" class="panel active">
+  <div class="stats" id="stats-row"></div>
+
+  <div class="section-header">
+    <div>
+      <h2>Applications</h2>
+      <p>Track every role you apply to — date, company, status</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('app')">+ Log Application</button>
+  </div>
+
+  <div class="filters">
+    <input class="search-input" id="app-search" placeholder="Search company or role..." oninput="renderApps()">
+    <select class="filter-select" id="app-filter-status" onchange="renderApps()">
+      <option value="">All Statuses</option>
+      <option value="Applied">Applied</option>
+      <option value="In Progress">In Progress</option>
+      <option value="Monitor">Monitor</option>
+      <option value="Closed">Closed</option>
+      <option value="To Apply">To Apply</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date</th>
+          <th>Company</th>
+          <th>Role</th>
+          <th>Location</th>
+          <th>Remote</th>
+          <th>Rate/Salary</th>
+          <th>Status</th>
+          <th>Notes</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="apps-tbody"></tbody>
+    </table>
+  </div>
+  <div id="apps-empty" class="empty" style="display:none">No applications yet. Click "+ Log Application" to add your first one!</div>
+</div>
+
+<!-- COMPANIES PANEL -->
+<div id="panel-companies" class="panel">
+  <div class="section-header">
+    <div>
+      <h2>Company Database</h2>
+      <p>All companies on your radar — .NET confirmed, watch, and remote-friendly</p>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('company')">+ Add Company</button>
+  </div>
+
+  <div class="filters">
+    <input class="search-input" id="co-search" placeholder="Search company..." oninput="renderCompanies()">
+    <select class="filter-select" id="co-filter-net" onchange="renderCompanies()">
+      <option value="">.NET — All</option>
+      <option value="Yes">✅ .NET Confirmed</option>
+      <option value="No">❌ No .NET</option>
+      <option value="TBC">⚠️ TBC</option>
+    </select>
+    <select class="filter-select" id="co-filter-english" onchange="renderCompanies()">
+      <option value="">English — All</option>
+      <option value="Yes">✅ English Confirmed</option>
+      <option value="Sometimes">⚠️ Sometimes</option>
+    </select>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Company</th>
+          <th>Sector</th>
+          <th>Location</th>
+          <th>Remote</th>
+          <th>English</th>
+          <th>.NET</th>
+          <th>Career Page</th>
+          <th>Notes</th>
+          <th>Added</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="companies-tbody"></tbody>
+    </table>
+  </div>
+  <div id="companies-empty" class="empty" style="display:none">No companies yet. Click "+ Add Company" to build your database!</div>
+</div>
+</div>
+
+<!-- APPLICATION MODAL -->
+<div class="modal-overlay" id="modal-app">
+  <div class="modal">
+    <h3 id="modal-app-title">Log Application</h3>
+    <div class="form-grid">
+      <div class="field form-full">
+        <label>Company *</label>
+        <input id="app-company" placeholder="e.g. Sage, BlackRock...">
+      </div>
+      <div class="field form-full">
+        <label>Role *</label>
+        <input id="app-role" placeholder="e.g. Senior .NET Backend Engineer">
+      </div>
+      <div class="field">
+        <label>Date Applied *</label>
+        <input id="app-date" type="date">
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="app-status">
+          <option value="Applied">📤 Applied</option>
+          <option value="In Progress">💬 In Progress</option>
+          <option value="To Apply">🔍 To Apply</option>
+          <option value="Monitor">⏸ Monitor</option>
+          <option value="Closed">❌ Closed</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input id="app-location" placeholder="e.g. Paris, Remote France">
+      </div>
+      <div class="field">
+        <label>Remote</label>
+        <input id="app-remote" placeholder="e.g. Full Remote France">
+      </div>
+      <div class="field form-full">
+        <label>Rate / Salary</label>
+        <input id="app-rate" placeholder="e.g. 500€/day, 70K€/yr">
+      </div>
+      <div class="field form-full">
+        <label>Notes</label>
+        <textarea id="app-notes" placeholder="Key details, flags, next steps..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('app')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveApp()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPANY MODAL -->
+<div class="modal-overlay" id="modal-company">
+  <div class="modal">
+    <h3 id="modal-company-title">Add Company</h3>
+    <div class="form-grid">
+      <div class="field form-full">
+        <label>Company Name *</label>
+        <input id="co-name" placeholder="e.g. Schneider Electric">
+      </div>
+      <div class="field">
+        <label>Sector</label>
+        <input id="co-sector" placeholder="e.g. FinTech, SaaS...">
+      </div>
+      <div class="field">
+        <label>Location</label>
+        <input id="co-location" placeholder="e.g. Grenoble, Paris">
+      </div>
+      <div class="field">
+        <label>Remote</label>
+        <input id="co-remote" placeholder="e.g. Remote France ✅">
+      </div>
+      <div class="field">
+        <label>English?</label>
+        <select id="co-english">
+          <option value="Yes">Yes ✅</option>
+          <option value="Sometimes">Sometimes ⚠️</option>
+          <option value="No">No ❌</option>
+          <option value="TBC">TBC</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>.NET?</label>
+        <select id="co-net">
+          <option value="Yes">Yes ✅</option>
+          <option value="No">No ❌</option>
+          <option value="TBC">TBC</option>
+        </select>
+      </div>
+      <div class="field form-full">
+        <label>Career Page URL</label>
+        <input id="co-url" placeholder="e.g. careers.company.com">
+      </div>
+      <div class="field form-full">
+        <label>Notes</label>
+        <textarea id="co-notes" placeholder="Key details, contacts, flags..."></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('company')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCompany()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────
+let data = { applications: [], companies: [] };
+let editingAppId = null;
+let editingCoId = null;
+
+// Load from embedded JSON (since no localStorage, data is in the file)
+const INITIAL_DATA = {"applications":[{"id":1,"date":"2026-06-09","company":"RegTech/FinTech .NET (Anonymous)","role":"Senior .NET Backend Engineer","location":"Remote","remote":"Remote (GMT+4 = 7am-4pm Lyon)","english":"Yes","net":"Yes","rate":"500€/day via Portage","status":"Applied","notes":"Anonymous company, 12-month contract, FinTech/RegTech domain, CBA match"},{"id":2,"date":"2026-06-09","company":"InnoTech Portugal","role":".NET Developer","location":"Portugal (Remote)","remote":"Remote EMEA","english":"Yes","net":"Yes","rate":"TBC","status":"Applied","notes":"EU permit accepted. Portuguese language asked in form - risk. Angular required."}],"companies":[{"id":1,"name":"Devoteam","sector":"IT Consulting","location":"Paris","remote":"Remote France","english":"Yes","net":"Yes","career_url":"devoteam.com/jobs","notes":"Consultancy. Ask re English client projects. Lyon office exists.","added":"2026-06-09"},{"id":2,"name":"Amaris Consulting (Mantu)","sector":"IT Consulting / Finance","location":"Paris + Lyon","remote":"Télétravail possible","english":"Yes","net":"Yes","career_url":"careers.mantu.com","notes":"Médior level — negotiate to Senior. Finance domain = CBA bonus.","added":"2026-06-09"},{"id":3,"name":"Sage","sector":"ERP / Accounting SaaS","location":"Paris","remote":"Check","english":"Yes","net":"Yes","career_url":"sage.com/en-us/company/careers","notes":"⭐ CBA alumni inside — contact first!","added":"2026-06-09"},{"id":4,"name":"Cision","sector":"PR / Media SaaS","location":"Paris / Remote","remote":"Check France specific","english":"Yes","net":"Yes","career_url":"cision.com/careers","notes":"Global US company. English confirmed.","added":"2026-06-09"},{"id":5,"name":"Sopra Steria","sector":"IT Consulting / Finance","location":"Remote France","remote":"Remote France ✅","english":"Yes","net":"Yes","career_url":"careers.soprasteria.com","notes":"Applied 2 months ago — follow up! Mark Vandenwauver = 1st connection referral.","added":"2026-06-09"},{"id":6,"name":"Finom","sector":"FinTech / Banking SaaS","location":"EU Remote","remote":"EU Remote (verify France)","english":"Yes","net":"Yes","career_url":"app.welcometothejungle.com/companies/Finom","notes":"Verify French legal entity before applying.","added":"2026-06-09"},{"id":7,"name":"Volvo Group","sector":"Automotive / Transport Tech","location":"France","remote":"Check","english":"Yes","net":"Yes","career_url":"jobs.volvogroup.com","notes":"⭐ Husband works here — internal referral first!","added":"2026-06-09"},{"id":8,"name":"Deel","sector":"HR / Payroll SaaS","location":"Remote","remote":"Remote France ✅","english":"Yes","net":"Yes","career_url":"jobs.deel.com","notes":"French entity confirmed. Remote-first culture.","added":"2026-06-09"},{"id":9,"name":"Agicap","sector":"FinTech / Cash Flow SaaS","location":"Lyon 🎯","remote":"Check télétravail","english":"Sometimes","net":"TBC","career_url":"welcometothejungle.com/en/companies/agicap/jobs","notes":"Lyon HQ! English roles appear sometimes — monitor closely.","added":"2026-06-09"},{"id":10,"name":"Alstom","sector":"Rail / Transport Tech","location":"France-wide","remote":"Hybrid","english":"Yes (some divisions)","net":"TBC","career_url":"jobsearch.alstom.com","notes":"Recruiter ghosted — find new contact via Indian engineers on LinkedIn.","added":"2026-06-09"},{"id":11,"name":"Voyage Privé","sector":"Travel Tech","location":"Aix-en-Provence","remote":"Full Remote France ✅","english":"Likely","net":"TBC","career_url":"people-voyage-prive.com/carrieres","notes":"JD explicitly says Full Remote France. Check stack before applying.","added":"2026-06-09"},{"id":12,"name":"Hostaway","sector":"PropTech / Vacation Rental","location":"Paris","remote":"100% Remote EMEA ✅","english":"Yes","net":"No","career_url":"careers.hostaway.com","notes":"No .NET but great remote culture. Monitor.","added":"2026-06-09"},{"id":13,"name":"Qonto","sector":"FinTech / Business Banking","location":"Paris","remote":"Remote friendly","english":"Yes","net":"No","career_url":"qonto.com/en/careers","notes":"Ruby/React stack. Monitor for platform roles.","added":"2026-06-09"},{"id":14,"name":"Decathlon Digital","sector":"Sports E-Commerce","location":"Lille/Paris","remote":"Télétravail 2 days","english":"Yes (international teams)","net":"No","career_url":"welcometothejungle.com/en/companies/decathlon-digital/jobs","notes":"Java/Python stack. Monitor.","added":"2026-06-09"},{"id":15,"name":"Kake","sector":"Remote-first Tech","location":"Global","remote":"Remote-first ✅","english":"Yes","net":"TBC","career_url":"kake.com/careers","notes":"Monitor for France-specific roles only.","added":"2026-06-09"}]};
+
+// Init
+window.onload = () => {
+  data = JSON.parse(JSON.stringify(INITIAL_DATA));
+  document.getElementById('app-date').value = today();
+  render();
+  document.getElementById('last-updated').textContent = 'Updated: ' + new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'});
+};
+
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+// ── TABS ────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('panel-' + tab).classList.add('active');
+}
+
+// ── RENDER ──────────────────────────────────────────────────────────────
+function render() { renderStats(); renderApps(); renderCompanies(); }
+
+function renderStats() {
+  const apps = data.applications;
+  const total = apps.length;
+  const applied = apps.filter(a => a.status === 'Applied').length;
+  const progress = apps.filter(a => a.status === 'In Progress').length;
+  const closed = apps.filter(a => a.status === 'Closed').length;
+  const companies = data.companies.length;
+
+  document.getElementById('stats-row').innerHTML = `
+    <div class="stat-card"><div class="stat-num">${total}</div><div class="stat-label">Total Applied</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#2563eb">${applied}</div><div class="stat-label">Awaiting Reply</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#7c3aed">${progress}</div><div class="stat-label">In Progress</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#dc2626">${closed}</div><div class="stat-label">Closed</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:#16a34a">${companies}</div><div class="stat-label">Companies Tracked</div></div>
+  `;
+}
+
+function statusBadge(s) {
+  const map = { 'Applied':'badge-applied', 'In Progress':'badge-progress', 'Monitor':'badge-monitor', 'Closed':'badge-closed', 'To Apply':'badge-toapply' };
+  const icons = { 'Applied':'📤', 'In Progress':'💬', 'Monitor':'⏸', 'Closed':'❌', 'To Apply':'🔍' };
+  return `<span class="badge ${map[s]||'badge-monitor'}">${icons[s]||''} ${s}</span>`;
+}
+
+function yesNoBadge(v) {
+  if (v === 'Yes') return `<span class="badge badge-yes">✅ Yes</span>`;
+  if (v === 'No') return `<span class="badge badge-no">❌ No</span>`;
+  if (v === 'Sometimes') return `<span class="badge badge-tbc">⚠️ Sometimes</span>`;
+  return `<span class="badge badge-tbc">⚠️ ${v||'TBC'}</span>`;
+}
+
+function renderApps() {
+  const search = document.getElementById('app-search').value.toLowerCase();
+  const filterStatus = document.getElementById('app-filter-status').value;
+  let apps = [...data.applications].reverse();
+
+  if (search) apps = apps.filter(a => a.company.toLowerCase().includes(search) || a.role.toLowerCase().includes(search));
+  if (filterStatus) apps = apps.filter(a => a.status === filterStatus);
+
+  const tbody = document.getElementById('apps-tbody');
+  const empty = document.getElementById('apps-empty');
+
+  if (!apps.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = apps.map((a, i) => `
+    <tr>
+      <td class="date-text">${apps.length - i}</td>
+      <td class="date-text">${formatDate(a.date)}</td>
+      <td><div class="company-name">${a.company}</div></td>
+      <td><div class="role-text">${a.role}</div></td>
+      <td class="date-text">${a.location||'—'}</td>
+      <td class="date-text">${a.remote||'—'}</td>
+      <td class="date-text">${a.rate||'—'}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td><div class="notes-text">${a.notes||'—'}</div></td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="editApp(${a.id})">Edit</button>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="deleteApp(${a.id})">Del</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderCompanies() {
+  const search = document.getElementById('co-search').value.toLowerCase();
+  const filterNet = document.getElementById('co-filter-net').value;
+  const filterEng = document.getElementById('co-filter-english').value;
+  let cos = [...data.companies];
+
+  if (search) cos = cos.filter(c => c.name.toLowerCase().includes(search) || (c.sector||'').toLowerCase().includes(search));
+  if (filterNet) cos = cos.filter(c => c.net === filterNet);
+  if (filterEng) cos = cos.filter(c => c.english === filterEng || c.english.startsWith(filterEng));
+
+  const tbody = document.getElementById('companies-tbody');
+  const empty = document.getElementById('companies-empty');
+
+  if (!cos.length) { tbody.innerHTML = ''; empty.style.display = 'block'; return; }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = cos.map((c, i) => `
+    <tr>
+      <td class="date-text">${i+1}</td>
+      <td><div class="company-name">${c.name}</div></td>
+      <td class="date-text">${c.sector||'—'}</td>
+      <td class="date-text">${c.location||'—'}</td>
+      <td class="date-text">${c.remote||'—'}</td>
+      <td>${yesNoBadge(c.english)}</td>
+      <td>${yesNoBadge(c.net)}</td>
+      <td><a class="url-link" href="https://${c.career_url}" target="_blank">${c.career_url||'—'}</a></td>
+      <td><div class="notes-text">${c.notes||'—'}</div></td>
+      <td class="date-text">${formatDate(c.added)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="btn btn-ghost btn-sm" onclick="editCompany(${c.id})">Edit</button>
+          <button class="btn btn-sm" style="background:#fee2e2;color:#dc2626;border:none" onclick="deleteCompany(${c.id})">Del</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function formatDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d);
+  return dt.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+// ── MODALS ──────────────────────────────────────────────────────────────
+function openModal(type) {
+  if (type === 'app') {
+    editingAppId = null;
+    document.getElementById('modal-app-title').textContent = 'Log Application';
+    document.getElementById('app-company').value = '';
+    document.getElementById('app-role').value = '';
+    document.getElementById('app-date').value = today();
+    document.getElementById('app-status').value = 'Applied';
+    document.getElementById('app-location').value = '';
+    document.getElementById('app-remote').value = '';
+    document.getElementById('app-rate').value = '';
+    document.getElementById('app-notes').value = '';
+  } else {
+    editingCoId = null;
+    document.getElementById('modal-company-title').textContent = 'Add Company';
+    document.getElementById('co-name').value = '';
+    document.getElementById('co-sector').value = '';
+    document.getElementById('co-location').value = '';
+    document.getElementById('co-remote').value = '';
+    document.getElementById('co-english').value = 'Yes';
+    document.getElementById('co-net').value = 'Yes';
+    document.getElementById('co-url').value = '';
+    document.getElementById('co-notes').value = '';
+  }
+  document.getElementById('modal-' + type).classList.add('open');
+}
+
+function closeModal(type) {
+  document.getElementById('modal-' + type).classList.remove('open');
+}
+
+function editApp(id) {
+  const a = data.applications.find(x => x.id === id);
+  if (!a) return;
+  editingAppId = id;
+  document.getElementById('modal-app-title').textContent = 'Edit Application';
+  document.getElementById('app-company').value = a.company;
+  document.getElementById('app-role').value = a.role;
+  document.getElementById('app-date').value = a.date;
+  document.getElementById('app-status').value = a.status;
+  document.getElementById('app-location').value = a.location||'';
+  document.getElementById('app-remote').value = a.remote||'';
+  document.getElementById('app-rate').value = a.rate||'';
+  document.getElementById('app-notes').value = a.notes||'';
+  document.getElementById('modal-app').classList.add('open');
+}
+
+function editCompany(id) {
+  const c = data.companies.find(x => x.id === id);
+  if (!c) return;
+  editingCoId = id;
+  document.getElementById('modal-company-title').textContent = 'Edit Company';
+  document.getElementById('co-name').value = c.name;
+  document.getElementById('co-sector').value = c.sector||'';
+  document.getElementById('co-location').value = c.location||'';
+  document.getElementById('co-remote').value = c.remote||'';
+  document.getElementById('co-english').value = c.english||'Yes';
+  document.getElementById('co-net').value = c.net||'TBC';
+  document.getElementById('co-url').value = c.career_url||'';
+  document.getElementById('co-notes').value = c.notes||'';
+  document.getElementById('modal-company').classList.add('open');
+}
+
+function saveApp() {
+  const company = document.getElementById('app-company').value.trim();
+  const role = document.getElementById('app-role').value.trim();
+  if (!company || !role) { alert('Company and Role are required!'); return; }
+
+  const app = {
+    id: editingAppId || Date.now(),
+    date: document.getElementById('app-date').value,
+    company,
+    role,
+    status: document.getElementById('app-status').value,
+    location: document.getElementById('app-location').value.trim(),
+    remote: document.getElementById('app-remote').value.trim(),
+    rate: document.getElementById('app-rate').value.trim(),
+    notes: document.getElementById('app-notes').value.trim(),
+  };
+
+  if (editingAppId) {
+    data.applications = data.applications.map(a => a.id === editingAppId ? app : a);
+  } else {
+    data.applications.push(app);
+  }
+
+  closeModal('app');
+  render();
+}
+
+function saveCompany() {
+  const name = document.getElementById('co-name').value.trim();
+  if (!name) { alert('Company name is required!'); return; }
+
+  const co = {
+    id: editingCoId || Date.now(),
+    name,
+    sector: document.getElementById('co-sector').value.trim(),
+    location: document.getElementById('co-location').value.trim(),
+    remote: document.getElementById('co-remote').value.trim(),
+    english: document.getElementById('co-english').value,
+    net: document.getElementById('co-net').value,
+    career_url: document.getElementById('co-url').value.trim(),
+    notes: document.getElementById('co-notes').value.trim(),
+    added: today(),
+  };
+
+  if (editingCoId) {
+    data.companies = data.companies.map(c => c.id === editingCoId ? co : c);
+  } else {
+    data.companies.push(co);
+  }
+
+  closeModal('company');
+  render();
+}
+
+function deleteApp(id) {
+  if (!confirm('Delete this application?')) return;
+  data.applications = data.applications.filter(a => a.id !== id);
+  render();
+}
+
+function deleteCompany(id) {
+  if (!confirm('Remove this company?')) return;
+  data.companies = data.companies.filter(c => c.id !== id);
+  render();
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+</script>
+</body>
+</html>
